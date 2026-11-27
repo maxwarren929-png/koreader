@@ -193,6 +193,25 @@ describe("ReadHistory module", function()
         rm(test_file("c"))
     end)
 
+    it("should remove the right item when a newer entry has the same time", function()
+        rm(file("history.lua"))
+        touch(test_file("a"))
+        touch(test_file("b"))
+        local h = reload()
+        -- Opening b in the same second as a puts it on top, before a.
+        h:addItem(test_file("a"))
+        h:addItem(test_file("b"))
+        h.hist[2].time = h.hist[1].time
+        assert_item_is(h, 1, "b")
+        assert_item_is(h, 2, "a")
+        -- A filtered view removes the item without its index.
+        h:removeItem({ file = h.hist[2].file, time = h.hist[2].time })
+        assert.is.same(1, #h.hist)
+        assert_item_is(h, 1, "b")
+        rm(test_file("a"))
+        rm(test_file("b"))
+    end)
+
     it("should be able to remove the last item", function()
         rm(file("history.lua"))
         touch(test_file("a"))
