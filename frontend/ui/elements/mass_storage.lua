@@ -70,6 +70,7 @@ function MassStorage:start(with_confirmation)
                 -- save settings before activating USBMS:
                 UIManager:flushSettings()
                 logger.info("Exiting KOReader to enter USBMS mode...")
+                UIManager:broadcastEvent(Event:new("EnterUSBMS"))
                 UIManager:broadcastEvent(Event:new("Close"))
                 UIManager:quit(86)
             end,
@@ -83,6 +84,8 @@ function MassStorage:start(with_confirmation)
         -- save settings before activating USBMS:
         UIManager:flushSettings()
         logger.info("Exiting KOReader to enter USBMS mode...")
+        -- Let plugins release what keeps the storage busy (e.g., the SSH server).
+        UIManager:broadcastEvent(Event:new("EnterUSBMS"))
         UIManager:broadcastEvent(Event:new("Close"))
         UIManager:quit(86)
     end

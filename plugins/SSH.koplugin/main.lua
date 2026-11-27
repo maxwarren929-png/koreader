@@ -224,6 +224,20 @@ function SSH:stop()
     end
 end
 
+--- Stops the server and its sessions before KOReader exits to USBMS.
+-- They run from the storage that USBMS hands over to the computer, so leaving them
+-- up makes USBMS fail with "Filesystem is busy". After USBMS, KOReader restarts and
+-- autostart brings the server back if it is enabled.
+function SSH:onEnterUSBMS()
+    if not self:isRunning() then
+        return
+    end
+    local ok, err = self:stopPlugin(true)
+    if not ok then
+        logger.warn("SSH: could not stop the server before USBMS:", err)
+    end
+end
+
 function SSH:onToggleSSHServer()
     if self:isRunning() then
         self:stop()
